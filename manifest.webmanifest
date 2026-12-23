@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Stream Count",
+  "short_name": "Stream Count",
+  "description": "Stream totali dei brani in cui sei nei crediti: Spotify, YouTube, Apple Music, Amazon Music, TikTok.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF7EC",
+  "theme_color": "#FFF7EC",
+  "categories": ["music", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
