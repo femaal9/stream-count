@@ -8,7 +8,7 @@ const PIATTAFORME = [
   { k: "youtube", nome: "YouTube", auto: true },
   { k: "apple", nome: "Apple Music" },
   { k: "amazon", nome: "Amazon Music" },
-  { k: "tiktok", nome: "TikTok" },
+  { k: "tiktok", nome: "Video TikTok", auto: true },
 ];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -38,7 +38,7 @@ function crescita(storia, valore) {
 
 const totBrano = b => (b.spotify || 0) + (b.youtube || 0);
 const valoreAuto = x => (x.spotify || 0) + (x.youtube || 0);
-const totaleManuali = () => ["apple", "amazon", "tiktok"].reduce((a, k) => a + (manuali[k]?.n || 0), 0);
+const totaleManuali = () => ["apple", "amazon"].reduce((a, k) => a + (manuali[k]?.n || 0), 0);
 
 function disegnaTesta() {
   const auto = (D.totali.spotify || 0) + (D.totali.youtube || 0);
@@ -69,9 +69,9 @@ function disegnaPiattaforme() {
   $("#piatt").innerHTML = PIATTAFORME.map(p => {
     let meta, val;
     if (p.auto) {
-      const c = crescita(D.storico, x => x[p.k] || 0);
-      meta = c && c.delta > 0 ? `+${breve(c.delta)} in ${c.giorni} gg` : "automatico";
-      val = `<span class="pv">${intero(D.totali[p.k])}</span>`;
+      const c = crescita(D.storico.filter(x => p.k !== "tiktok" || x.tiktok > 0), x => x[p.k] || 0);
+      meta = c && c.delta > 0 ? `+${breve(c.delta)} in ${c.giorni} gg` : p.k === "tiktok" ? "fuori dal totale" : "automatico";
+      val = p.k === "tiktok" && !D.totali.tiktok ? `<span class="pv vuoto">in arrivo</span>` : `<span class="pv">${intero(D.totali[p.k])}</span>`;
     } else {
       const m = manuali[p.k];
       meta = m ? "a mano, al " + new Date(m.d).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) : "non pubblico";
@@ -136,6 +136,7 @@ function schedaBrano(id) {
       <tr class="somma"><td>Totale</td><td>${intero(totBrano(b))}</td></tr>
     </table>
     ${c && c.delta > 0 ? `<p class="spiega num">+${intero(c.delta)} negli ultimi ${c.giorni} giorni</p>` : ""}
+    ${b.suoni?.length ? `<h4>Video TikTok creati con il brano: ${intero(b.tiktok)}</h4>` + b.suoni.map(s => `<div class="vid"><a href="https://www.tiktok.com/music/x-${esc(s.id)}" target="_blank" rel="noopener">${esc(s.titolo)}</a><span class="num">${intero(s.video)}</span></div>`).join("") : ""}
     ${b.video?.length ? `<h4>Video YouTube contati</h4>` + b.video.map(v => `<div class="vid"><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.titolo)}</a><span class="num">${breve(v.views)}</span></div>`).join("") : `<h4>Nessun video YouTube ufficiale trovato</h4>`}
     <a class="link" href="https://open.spotify.com/track/${esc(b.id)}" target="_blank" rel="noopener">Apri in Spotify ↗</a>`);
 }
@@ -146,6 +147,7 @@ function schedaPiattaforma(k) {
     const n = D.brani.filter(b => b[k] > 0).length;
     apri(`<h3 style="margin:0 0 8px;padding-right:40px">${p.nome}</h3><p class="spiega">${k === "spotify"
       ? "Ascolti letti ogni notte dalla pagina pubblica di ogni brano su Spotify."
+      : k === "tiktok" ? "Quanti video su TikTok usano i tuoi brani, letti ogni notte. Sono video creati, non ascolti: per questo non entrano nel totale."
       : "Views lette ogni notte: per ogni brano il video ufficiale e la versione “Topic” sul canale dell’artista. Cover, live e video di altri non contano."}</p>
       <table class="tab num"><tr class="somma"><td>Totale</td><td>${intero(D.totali[k])}</td></tr><tr><td>Brani con numeri</td><td>${n}</td></tr></table>`);
     return;
@@ -154,7 +156,6 @@ function schedaPiattaforma(k) {
   const perche = {
     apple: "Apple Music non mostra le stream in pubblico. Le trovi nei report del distributore o in Apple Music for Artists.",
     amazon: "Amazon Music non mostra le stream in pubblico. Le trovi nei report del distributore o in Amazon Music for Artists.",
-    tiktok: "TikTok chiede l’accesso anche solo per cercare, e mostra quanti video usano un suono, non gli ascolti.",
   }[k];
   apri(`<h3 style="margin:0 0 8px;padding-right:40px">${p.nome}</h3><p class="spiega">${perche}</p>
     <label class="campo"><span>Totale stream su ${p.nome}</span><input id="man" inputmode="numeric" placeholder="0" value="${m ? intero(m.n) : ""}"></label>
@@ -180,7 +181,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id
 $("#cerca").addEventListener("input", () => { tutti = false; disegnaLista(); });
 $("#ordina").addEventListener("change", () => { tutti = false; disegnaLista(); });
 
-$("#nota").textContent = `Spotify e YouTube: i numeri di Spotify e YouTube si aggiornano da soli ogni notte. Apple Music, Amazon Music e TikTok non sono pubblici: tocca il loro adesivo per inserirli. Elenco dei brani: le playlist “Matteo Milita”.`;
+$("#nota").textContent = `Spotify e YouTube: i numeri di Spotify e YouTube si aggiornano da soli ogni notte. I video TikTok sono contati a parte, fuori dal totale. Apple Music e Amazon Music non sono pubblici: tocca la riga per inserirli. Elenco dei brani: le playlist “Matteo Milita”.`;
 disegnaTesta(); disegnaPiattaforme(); disegnaArtisti(); disegnaLista();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

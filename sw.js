@@ -1,6 +1,6 @@
 // Stream Count service worker: l'app si apre anche offline.
 // Pagina e dati: prima la rete (numeri freschi), poi la copia salvata. Font e icone: prima la copia.
-const VERSION = "streamcount-v1";
+const VERSION = "streamcount-v2";
 const SHELL = ["./", "index.html", "app.js", "data.js", "manifest.webmanifest", "fonts/rubik-var.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
