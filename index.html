@@ -3,7 +3,14 @@
 <title>Stream Count</title><meta name="robots" content="noindex">
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('/stream-count/').then(function (r) { if (r) r.update() }).catch(function () {})
-setTimeout(function () { location.replace('https://stream-count.femaal9.workers.dev/' + location.search + location.hash) }, 1200)
+// 29/12/2026, chiesto da Matteo: via da questo browser i vecchi dati di Rig Book, Vehicles, Stream Count e Pads (già sui nuovi indirizzi).
+// Elenco esatto: sullo stesso dominio c'è InPlace (bounces-*, inplace-*, inediti-*), che non si tocca
+var VECCHI = /^(rigbook|scadenzeauto|vehicle|streamcount)\./
+function pulisci(m) { try { Object.keys(m).forEach(function (k) { if (VECCHI.test(k)) m.removeItem(k) }) } catch (e) {} }
+try { pulisci(localStorage); pulisci(sessionStorage) } catch (e) {}
+function togliDb(n) { return new Promise(function (ok) { try { var r = indexedDB.deleteDatabase(n); r.onsuccess = r.onerror = ok } catch (e) { ok() } }) }
+var fatto = Promise.all([togliDb('vehicle-docs'), togliDb('pads'), new Promise(function (ok) { setTimeout(ok, 1200) })])
+Promise.race([fatto, new Promise(function (ok) { setTimeout(ok, 5000) })]).then(function () { location.replace('https://stream-count.femaal9.workers.dev/' + location.search + location.hash) })
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=https://stream-count.femaal9.workers.dev/"></noscript>
 <style>body{background:#111;color:#fff;font:17px/1.5 -apple-system,system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;text-align:center}a{color:#fff}</style>
